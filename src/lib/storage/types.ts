@@ -1,0 +1,2 @@
+export interface SignedUrl { url:string; method:"PUT"|"GET"; expiresAt:number }
+export interface StorageAdapter { createUploadUrl(key:string,ttlSeconds:number):Promise<SignedUrl>; createDownloadUrl(key:string,ttlSeconds:number):Promise<SignedUrl>; put(key:string,data:Uint8Array|ReadableStream<Uint8Array>):Promise<void>; get(key:string):Promise<Uint8Array|null>; deletePrefix(prefix:string):Promise<void> }

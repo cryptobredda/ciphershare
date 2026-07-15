@@ -1,0 +1,32 @@
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      SELF_HOSTED: "true"
+      STORAGE_PROVIDER: local
+      STORAGE_PATH: /app/data
+      REDIS_URL: redis://redis:6379
+      LOCAL_SIGNING_KEY: ${LOCAL_SIGNING_KEY:?set LOCAL_SIGNING_KEY}
+      CRON_SECRET: ${CRON_SECRET:?set CRON_SECRET}
+    volumes:
+      - shares:/app/data
+    depends_on:
+      redis:
+        condition: service_healthy
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: redis-server --appendonly yes
+    volumes:
+      - redis:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+volumes:
+  shares:
+  redis:
